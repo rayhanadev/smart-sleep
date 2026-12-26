@@ -1,7 +1,21 @@
 #!/bin/bash
 
+LAST_STATE=""
+
 apply() {
+    local state
     if /usr/bin/pmset -g ps | head -n 1 | grep -q "AC Power"; then
+        state="ac"
+    else
+        state="battery"
+    fi
+
+    if [[ "$state" == "$LAST_STATE" ]]; then
+        return
+    fi
+    LAST_STATE="$state"
+
+    if [[ "$state" == "ac" ]]; then
         /usr/bin/pmset -a disablesleep 1
         /usr/bin/caffeinate -u -t 2 &
     else
